@@ -652,16 +652,34 @@ function build() {
   ctx.drawImage(full, 0, 0, cols, rows);
   const data = ctx.getImageData(0, 0, cols, rows).data;
 
-  const n = cols * rows;
+  // cells that show Priyam himself get extra spiders, added last so they are drawn on top:
+  // the black hair pours out black spiders instead of being covered by yellow ones
+  const EXTRA = 2;
+  const onPhoto = [];
+  if (img) {
+    const r = slot.getBoundingClientRect(), sx = cols / canvas.clientWidth, sy = rows / canvas.clientHeight;
+    const mw = Math.max(1, Math.round(r.width * sx)), mh = Math.max(1, Math.round(r.height * sy));
+    const m = document.createElement('canvas'); m.width = cols; m.height = rows;
+    const mctx = m.getContext('2d', { willReadFrequently: true });
+    mctx.drawImage(photoLayer(mw, mh), Math.round(r.left * sx), Math.round(r.top * sy));
+    const md = mctx.getImageData(0, 0, cols, rows).data;
+    for (let k = 0; k < cols * rows; k++) if (md[k * 4 + 3] > 140) onPhoto.push(k);
+  }
+
+  const base = cols * rows, n = base + onPhoto.length * EXTRA;
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), rnd = new Float32Array(n * 3);
   const cell = new Float32Array(n * 2);
-  for (let y = 0, k = 0; y < rows; y++) for (let x = 0; x < cols; x++, k++) {
-    pos[k * 3] = ((x + 0.5) / cols - 0.5) * visW;
-    pos[k * 3 + 1] = (0.5 - (y + 0.5) / rows) * visH;
-    col[k * 3] = data[k * 4] / 255; col[k * 3 + 1] = data[k * 4 + 1] / 255; col[k * 3 + 2] = data[k * 4 + 2] / 255;
-    rnd[k * 3] = Math.random(); rnd[k * 3 + 1] = Math.random(); rnd[k * 3 + 2] = Math.random();
-    cell[k * 2] = x; cell[k * 2 + 1] = y;
-  }
+  const put = (i, k, jx, jy) => {
+    const x = k % cols, y = (k - x) / cols;
+    pos[i * 3] = ((x + 0.5 + jx) / cols - 0.5) * visW;
+    pos[i * 3 + 1] = (0.5 - (y + 0.5 + jy) / rows) * visH;
+    col[i * 3] = data[k * 4] / 255; col[i * 3 + 1] = data[k * 4 + 1] / 255; col[i * 3 + 2] = data[k * 4 + 2] / 255;
+    rnd[i * 3] = Math.random(); rnd[i * 3 + 1] = Math.random(); rnd[i * 3 + 2] = Math.random();
+    cell[i * 2] = x; cell[i * 2 + 1] = y;
+  };
+  for (let k = 0; k < base; k++) put(k, k, 0, 0);
+  let i = base;
+  for (const k of onPhoto) for (let e = 0; e < EXTRA; e++) put(i++, k, Math.random() - 0.5, Math.random() - 0.5);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));

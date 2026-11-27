@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Hi, I'm Priyam: a kid who loves masti, cartoons and games.">
+<!-- a child's page: keep it out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffd23f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ffd23f'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-weight='700' font-size='17' fill='%231b1f3b' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<title>Priyam · About me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* sunny and loud, for a kid. --bg is the page; --ink (navy) shows through when it breaks */
+  :root {
+    --bg: #ffd23f; --ink: #1b1f3b; --soft: #4a4636; --cream: #fff8e7;
+    --coral: #ff5a5f; --teal: #19b3c4; --line: rgb(27 31 59 / .18); --wrap: min(1180px, 88vw);
+    --round: "Fredoka", "Nunito", system-ui, sans-serif; --sans: "Nunito", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scrollbar-width: thin; scrollbar-color: rgb(27 31 59 / .3) transparent; background: var(--bg); }
+  body { background: var(--ink); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  .cover { position: fixed; inset: 0; background: var(--bg); z-index: 0; }
+  ::selection { background: var(--ink); color: var(--bg); }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+
+  /* ---------- hero ---------- */
+  #stage { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; display: block; z-index: 1; pointer-events: none; }
+  .hero { position: relative; height: 380vh; }
+  /* layout only: WebGL paints the photo at this box (full height, flush right) */
+  .slot { position: fixed; z-index: 0; aspect-ratio: 690 / 976; height: 108vh; height: 108lvh; right: 2vw; bottom: -10vh; pointer-events: none; }
+
+  /* invisible but laid out: the script paints this text into the canvas at exactly these
+     positions, so the name breaks apart along with the photo and the page */
+  .intro { position: fixed; z-index: 2; left: 8vw; bottom: 14vh; max-width: 32rem; pointer-events: none; opacity: 0; }
+  .intro .eyebrow { font-family: var(--round); font-size: 1.5rem; font-weight: 500; color: var(--coral); margin: 0; }
+  .intro h1 { font-family: var(--round); font-weight: 700; font-size: clamp(4.4rem, 12vw, 11rem); line-height: .9; letter-spacing: -.02em; margin-top: .4rem; }
+  .intro p { margin-top: 1.2rem; font-size: 1.15rem; line-height: 1.55; color: var(--soft); max-width: 28ch; }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+
+  /* tells people the page scrolls (a mouse with a rolling wheel); fades out once they start */
+  .scroll-hint { position: fixed; z-index: 2; left: 8vw; bottom: 5vh; display: flex; align-items: center; gap: .75rem;
+    pointer-events: none; font-size: 1.15rem; font-weight: 700; color: var(--ink); animation: rise .9s ease 2.6s both; }
+  .scroll-hint .track { width: 24px; height: 38px; border: 2px solid currentColor; border-radius: 999px;
+    display: flex; justify-content: center; padding-top: 6px; }
+  .scroll-hint .track i { width: 3px; height: 8px; border-radius: 2px; background: currentColor;
+    animation: hint-wheel 1.6s ease-in-out infinite; }
+  @keyframes hint-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+
+  .outro { position: fixed; z-index: 2; left: 6vw; right: 6vw; top: 50%; transform: translateY(-50%);
+    text-align: center; opacity: 0; pointer-events: none; color: var(--cream); text-shadow: 0 2px 24px rgb(27 31 59 / .9); }
+  .outro h2 { font-family: var(--round); font-weight: 700; font-size: clamp(2.6rem, 7.5vw, 7rem); line-height: 1; }
+  .outro h2 em { font-style: normal; color: var(--bg); }
+  /* a big spider drops in on a thread, then walks round the outline of the letters
+     (over the tops, round the end, back along the bottoms), spinning a web at each end */
+  .outro h2 { position: relative; display: inline-block; }
+  .dangler { position: absolute; inset: 0; pointer-events: none; }
+  .dangler .walk { position: absolute; left: 0; top: 0; }
+  .dangler .drop { position: absolute; left: 0; top: 0; transform: translateY(-75vh); }
+  .dangler .thread { position: absolute; left: -.5px; bottom: 30px; width: 1px; height: 100vh; background: var(--cream); opacity: .7; }
+  /* side view, feet at the walk point; the script turns it to follow the outline */
+  .dangler .spi { position: absolute; left: -45px; top: -56px; width: 90px; height: 56px; overflow: visible;
+    filter: drop-shadow(0 2px 5px rgb(27 31 59 / .7)); }
+  .dangler .legs-a, .dangler .legs-b { transform-box: fill-box; transform-origin: 50% 45%; }
+  .dangler .web { position: absolute; left: 0; top: 0; width: 190px; height: 190px;
+    transform: translate(-50%, -50%) scale(var(--s, 1)); }
+  .dangler .web path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+  .dangler .web.spin path { animation: web-once 6s linear both; }
+  .outro.drop .drop { animation: spider-fall 1.5s cubic-bezier(.3, 1.35, .5, 1) .2s both; }
+  /* the thread is gone before the spider turns to walk, so it never tilts */
+  .outro.drop .thread { animation: thread-off .35s ease 1.75s both; }
+  .outro.drop .legs-a { animation: legs .2s linear infinite alternate; }
+  .outro.drop .legs-b { animation: legs .2s linear infinite alternate-reverse; }
+  @keyframes spider-fall { from { transform: translateY(-75vh); } to { transform: translateY(0); } }
+  @keyframes thread-off { to { opacity: 0; transform: translateY(-30px); } }
+  /* spun in 2 s while the spider waits, hangs a while, then fades */
+  @keyframes web-once { 0% { stroke-dashoffset: 1; opacity: .85; } 33%, 75% { stroke-dashoffset: 0; opacity: .85; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes legs { from { transform: rotate(-5deg) translateX(-2px); } to { transform: rotate(5deg) translateX(2px); } }
+  .outro p { margin-top: 1.2rem; font-size: 1.3rem; font-weight: 700; }
+  .outro::before { content: ""; position: absolute; inset: -40% -5%; z-index: -1;
+    background: radial-gradient(closest-side, rgb(27 31 59 / .85), transparent); }
+
+  /* ---------- nav ---------- */
+  .site-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 6vw; background: rgb(255 210 63 / .9); backdrop-filter: blur(10px); border-bottom: 2px solid var(--ink);
+    transform: translateY(-100%); transition: transform .4s ease; }
+  .site-nav.on { transform: none; }
+  .site-nav .me { font-family: var(--round); font-weight: 700; font-size: 1.6rem; text-decoration: none; line-height: 1; }
+  .site-nav ul { display: flex; gap: 2rem; list-style: none; padding: 0; }
+  .site-nav ul a { text-decoration: none; font-weight: 700; }
+  .site-nav ul a:hover { color: var(--coral); }
+
+  /* ---------- sections ---------- */
+  main { position: relative; z-index: 3; background: var(--bg); }
+  .wrap { width: var(--wrap); margin: 0 auto; }
+  section.block { padding: 8rem 0; }
+  .label { display: inline-block; font-family: var(--round); font-weight: 500; font-size: 1rem; color: var(--cream);
+    background: var(--coral); padding: .35rem .9rem; border-radius: 999px; transform: rotate(-2deg); }
+  h2.title { font-family: var(--round); font-weight: 700; font-size: clamp(2.8rem, 6.5vw, 6rem); line-height: .95; letter-spacing: -.02em; margin-top: 1.4rem; }
+  h2.title em { font-style: normal; color: var(--coral); }
+
+  /* a strand of web between sections */
+  .band { position: relative; height: 96px; overflow: hidden; background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='28'%3E%3Cpath d='M0 6q20 18 40 0M0 22q20-18 40 0' fill='none' stroke='%23fff8e7' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x center bottom 6px / 40px 28px, var(--ink); }
+  /* a cartoon cat chasing a mouse along the strip, drawn as cream outlines */
+  .chase { position: absolute; left: 0; bottom: 22px; display: flex; align-items: flex-end; gap: 70px;
+    animation: chase 6s linear infinite; }
+  .band.back .chase { animation-delay: -3s; }
+  /* second strip runs the other way: mirror the whole strip (the web line is symmetric) */
+  .band.back { transform: scaleX(-1); }
+  .chase svg { display: block; overflow: visible; fill: none; stroke: var(--cream); stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; animation: hop .2s ease-in-out infinite alternate; }
+  .chase .mouse { animation-duration: .14s; }
+  .chase .legs-a { animation: stride .2s linear infinite alternate; transform-box: fill-box; transform-origin: top; }
+  .chase .legs-b { animation: stride .2s linear infinite alternate-reverse; transform-box: fill-box; transform-origin: top; }
+  .chase .mouse .legs-a, .chase .mouse .legs-b { animation-duration: .14s; }
+  @keyframes chase { from { transform: translateX(-260px); } to { transform: translateX(calc(100vw + 40px)); } }
+  @keyframes hop { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+  @keyframes stride { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+
+  .about { display: grid; grid-template-columns: 1fr 1.5fr; gap: 4rem; align-items: start; }
+  .about .say { font-family: var(--round); font-weight: 500; font-size: clamp(1.6rem, 2.7vw, 2.4rem); line-height: 1.3; }
+  .about .say em { font-style: normal; color: var(--coral); }
+
+  /* favourite things: chunky tilted stickers */
+  .stickers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; margin-top: 3.5rem; }
+  .sticker { background: var(--cream); border: 3px solid var(--ink); border-radius: 22px; padding: 1.8rem 1.5rem 2rem;
+    box-shadow: 6px 6px 0 var(--ink); transform: rotate(var(--r, 0deg)); }
+  .sticker:nth-child(1) { --r: -2deg; } .sticker:nth-child(2) { --r: 1.5deg; background: #d8f6fa; }
+  .sticker:nth-child(3) { --r: -1deg; background: #ffe0e1; } .sticker:nth-child(4) { --r: 2deg; }
+  .sticker dt { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .12em; color: var(--soft); }
+  .sticker dd { margin: 0; }
+  .sticker strong { display: block; margin-top: .6rem; font-family: var(--round); font-weight: 700; font-size: clamp(1.7rem, 2.4vw, 2.3rem); line-height: 1.05; }
+  .sticker span { display: block; margin-top: .6rem; color: var(--soft); }
+  .sticker.reveal.in { transform: rotate(var(--r, 0deg)); }
+
+  /* the photo again, edges faded into the page */
+  .frame-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 5rem; align-items: center; }
+  .full { position: relative; aspect-ratio: 690 / 976; max-height: 80vh; margin-inline: auto; overflow: hidden;
+    clip-path: inset(100% 0 0 0); transition: clip-path 1.4s cubic-bezier(.7, 0, .2, 1); }
+  .full.in { clip-path: inset(0 0 0 0); }
+  .full img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block; transform: scale(1.12) translateY(var(--py, 0px));
+    transition: transform 1.6s cubic-bezier(.2, .7, .2, 1); }
+  .full.in img { transform: translateY(var(--py, 0px)); }
+  .quote { font-family: var(--round); font-weight: 700; font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: 1.05; }
+  .quote + p { margin-top: 1.4rem; color: var(--soft); font-size: 1.15rem; line-height: 1.6; max-width: 36ch; }
+
+  .bye { text-align: center; }
+  .bye h2.title { margin-left: auto; margin-right: auto; max-width: 14ch; }
+  footer { padding: 2.4rem 0 3rem; border-top: 2px solid var(--line); color: var(--soft); font-weight: 700; }
+  .foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .foot a { text-decoration: none; }
+  .foot a:hover { color: var(--coral); }
+
+  /* scroll reveal + letter-by-letter writing */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
+  .reveal[data-side="above"] { transform: translateY(-40px); }
+  .reveal.in { opacity: 1; transform: none; }
+  .label.reveal.in { transform: rotate(-2deg); }
+  .writing .w { white-space: nowrap; }
+  .writing .c { opacity: 0; transition: opacity .2s ease; }
+  .writing .c.on { opacity: 1; }
+
+  /* any tall, portrait screen (phones, and phones in "desktop site" mode): photo across the
+     top, full width, name underneath */
+  @media (orientation: portrait) {
+    .slot { width: 92vw; height: auto; left: 4vw; right: auto; top: 3vh; bottom: auto; }
+    /* no zoom-in on the 'Just me' photo: on phones it looked like the photo went wide */
+    .full img, .full.in img { transform: translateY(var(--py, 0px)); transition: none; }
+  }
+  @media (max-width: 860px) {
+    .intro { left: 7vw; right: 7vw; bottom: calc(4vh + 3.4rem); }
+    .intro h1 { font-size: clamp(3.8rem, 20vw, 6.5rem); }
+    .intro p:not(.eyebrow) { display: none; }
+    /* closing line: two clean lines, smaller spider and webs so nothing runs off the screen */
+    .outro h2 { font-size: clamp(2.6rem, 13vw, 4rem); }
+    .outro h2 em { display: block; }
+    .dangler .spi { transform: scale(.7); transform-origin: 50% 100%; }
+    .dangler .web { width: 120px; height: 120px; }
+    .scroll-hint { left: 7vw; bottom: 4vh; font-size: .95rem; }
+    .about, .frame-wrap { grid-template-columns: 1fr; gap: 2.4rem; }
+    .stickers { grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    section.block { padding: 6rem 0; }
+    .site-nav ul { gap: 1.2rem; }
+  }
+  @media (max-width: 480px) { .stickers { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero { height: 100vh; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="cover" id="cover" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<section class="hero" id="top" aria-label="Introduction">
+  <div class="slot" id="slot" role="img" aria-label="Priyam grinning in a red Chill Dude T-shirt"></div>
+  <div class="intro" id="intro">
+    <p class="eyebrow">Hi, I'm</p>
+    <h1>Priyam</h1>
+    <p>A little page about me. I'm a kid, and I'm very busy having fun.</p>
+  </div>
+  <div class="scroll-hint" id="scroll-hint"><span class="track" aria-hidden="true"><i></i></span>Scroll to meet me</div>
+  <div class="outro" id="outro">
+    <h2>Small kid. <em>Big masti.</em><span class="dangler" aria-hidden="true"><svg class="web" data-end="r" viewBox="0 0 100 100" fill="none" stroke="#fff8e7" stroke-width=".8"><path pathLength="1" d="M50 50L94.3 68.4M50 50L68.4 94.3M50 50L31.6 94.3M50 50L5.7 68.4M50 50L5.7 31.6M50 50L31.6 5.7M50 50L68.4 5.7M50 50L94.3 31.6M61.1 54.6L54.6 61.1L45.4 61.1L38.9 54.6L38.9 45.4L45.4 38.9L54.6 38.9L61.1 45.4ZM70.3 58.4L58.4 70.3L41.6 70.3L29.7 58.4L29.7 41.6L41.6 29.7L58.4 29.7L70.3 41.6ZM79.6 62.2L62.2 79.6L37.8 79.6L20.4 62.2L20.4 37.8L37.8 20.4L62.2 20.4L79.6 37.8ZM88.8 66.1L66.1 88.8L33.9 88.8L11.2 66.1L11.2 33.9L33.9 11.2L66.1 11.2L88.8 33.9Z"/></svg><svg class="web" data-end="l" viewBox="0 0 100 100" fill="none" stroke="#fff8e7" stroke-width=".8"><path pathLength="1" d="M50 50L94.3 68.4M50 50L68.4 94.3M50 50L31.6 94.3M50 50L5.7 68.4M50 50L5.7 31.6M50 50L31.6 5.7M50 50L68.4 5.7M50 50L94.3 31.6M61.1 54.6L54.6 61.1L45.4 61.1L38.9 54.6L38.9 45.4L45.4 38.9L54.6 38.9L61.1 45.4ZM70.3 58.4L58.4 70.3L41.6 70.3L29.7 58.4L29.7 41.6L41.6 29.7L58.4 29.7L70.3 41.6ZM79.6 62.2L62.2 79.6L37.8 79.6L20.4 62.2L20.4 37.8L37.8 20.4L62.2 20.4L79.6 37.8ZM88.8 66.1L66.1 88.8L33.9 88.8L11.2 66.1L11.2 33.9L33.9 11.2L66.1 11.2L88.8 33.9Z"/></svg><span class="walk"><span class="drop"><i class="thread"></i><svg class="spi" viewBox="0 0 90 56" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="legs-b" stroke="#b8323a" stroke-width="2"><path d="M52 31 L71 12 L86 53"/><path d="M48 32 L61 5 L71 54"/><path d="M45 32 L41 4 L38 54"/><path d="M42 31 L22 12 L6 52"/></g><ellipse cx="27" cy="27" rx="18" ry="15" fill="#ff5a5f"/><path d="M17 17 Q27 22 37 17 M14 25 Q27 31 40 25 M16 33 Q27 38 38 33" stroke="#c9363d" stroke-width="2"/><ellipse cx="50" cy="31" rx="10.5" ry="8.5" fill="#ff5a5f"/><g class="legs-a" stroke="#ff5a5f" stroke-width="3"><path d="M55 33 L68 9 L80 54"/><path d="M51 34 L57 6 L64 54"/><path d="M47 34 L35 6 L28 54"/><path d="M44 33 L25 9 L12 53"/></g><circle cx="56" cy="27" r="3" fill="#fff8e7"/><circle cx="57" cy="27" r="1.5" fill="#1b1f3b"/><circle cx="51" cy="25.5" r="2.3" fill="#fff8e7"/><circle cx="51.8" cy="25.5" r="1.1" fill="#1b1f3b"/><path d="M58 36 l2 4 M55 37 l1 4" stroke="#c9363d" stroke-width="1.6"/></svg></span></span></span></h2>
+    <p>Here's me!</p>
+  </div>
+</section>
+
+<nav class="site-nav" id="site-nav" aria-label="Main">
+  <a class="me" href="#top">Priyam</a>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#favourites">Favourites</a></li>
+    <li><a href="#bye">Bye</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="band" aria-hidden="true"><div class="chase">
+    <svg class="cat" width="120" height="70" viewBox="0 0 120 70">
+      <path d="M26 36 C12 30 8 14 18 6"/>
+      <ellipse cx="55" cy="38" rx="30" ry="14"/>
+      <circle cx="92" cy="28" r="13"/>
+      <path d="M84 18 L85 5 L94 16 M97 16 L104 5 L104 21"/>
+      <circle cx="97" cy="26" r="1.6" fill="currentColor" stroke="none" style="color:#fff8e7"/>
+      <path d="M103 32 l11 -3 M103 34 l11 2"/>
+      <path class="legs-a" d="M76 48 L82 64 M40 50 L34 64"/>
+      <path class="legs-b" d="M70 50 L74 64 M46 50 L44 64"/>
+    </svg>
+    <svg class="mouse" width="56" height="36" viewBox="0 0 56 36">
+      <path d="M12 22 C2 22 0 10 -8 12"/>
+      <ellipse cx="25" cy="22" rx="14" ry="9"/>
+      <path d="M35 16 Q49 20 47 24 Q41 28 35 27"/>
+      <circle cx="34" cy="12" r="5"/>
+      <circle cx="41" cy="19" r="1.3" fill="#fff8e7" stroke="none"/>
+      <path class="legs-a" d="M30 30 L32 35"/>
+      <path class="legs-b" d="M20 30 L18 35"/>
+    </svg>
+  </div></div>
+
+  <section class="block" id="about">
+    <div class="wrap about">
+      <div>
+        <p class="label reveal">About me</p>
+        <h2 class="title reveal">Hello, I'm <em>Priyam!</em></h2>
+      </div>
+      <p class="say" id="say">I'm a kid, and my full-time job is <em>masti</em>. When I'm not up to some mischief, I'm watching <em>cartoons</em> or playing <em>games</em>. Sometimes all three at once.</p>
+    </div>
+  </section>
+
+  <section class="block" id="favourites" style="padding-top: 2rem">
+    <div class="wrap">
+      <p class="label reveal">My favourite things</p>
+      <h2 class="title reveal">Things I <em>love.</em></h2>
+      <dl class="stickers">
+        <div class="sticker reveal"><dt>My job</dt><dd><strong>Full-time masti</strong><span>having fun all day</span></dd></div>
+        <div class="sticker reveal"><dt>Watching</dt><dd><strong>Cartoons</strong><span>one more episode, please</span></dd></div>
+        <div class="sticker reveal"><dt>Playing</dt><dd><strong>Games</strong><span>one more level, please</span></dd></div>
+        <div class="sticker reveal"><dt>Age</dt><dd><strong>Still a kid</strong><span>and proud of it</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block" id="frame">
+    <div class="wrap frame-wrap">
+      <div class="full" id="full"><img src="assets/photo.png?v=5" alt="Priyam grinning in a red Chill Dude T-shirt and a dark grey hoodie" loading="lazy" width="690" height="976"></div>
+      <div>
+        <p class="label reveal">Just me</p>
+        <p class="quote reveal" style="margin-top: 1.4rem">Certified chill dude.</p>
+        <p class="reveal">It says so on my T-shirt, so it must be true. Masti first, cartoons second, games third. Everything else can wait.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="band back" aria-hidden="true"><div class="chase">
+    <svg class="cat" width="120" height="70" viewBox="0 0 120 70">
+      <path d="M26 36 C12 30 8 14 18 6"/>
+      <ellipse cx="55" cy="38" rx="30" ry="14"/>
+      <circle cx="92" cy="28" r="13"/>
+      <path d="M84 18 L85 5 L94 16 M97 16 L104 5 L104 21"/>
+      <circle cx="97" cy="26" r="1.6" fill="currentColor" stroke="none" style="color:#fff8e7"/>
+      <path d="M103 32 l11 -3 M103 34 l11 2"/>
+      <path class="legs-a" d="M76 48 L82 64 M40 50 L34 64"/>
+      <path class="legs-b" d="M70 50 L74 64 M46 50 L44 64"/>
+    </svg>
+    <svg class="mouse" width="56" height="36" viewBox="0 0 56 36">
+      <path d="M12 22 C2 22 0 10 -8 12"/>
+      <ellipse cx="25" cy="22" rx="14" ry="9"/>
+      <path d="M35 16 Q49 20 47 24 Q41 28 35 27"/>
+      <circle cx="34" cy="12" r="5"/>
+      <circle cx="41" cy="19" r="1.3" fill="#fff8e7" stroke="none"/>
+      <path class="legs-a" d="M30 30 L32 35"/>
+      <path class="legs-b" d="M20 30 L18 35"/>
+    </svg>
+  </div></div>
+
+  <section class="block bye" id="bye">
+    <div class="wrap">
+      <p class="label reveal">That's me!</p>
+      <h2 class="title reveal">Thanks for visiting. Now go have some <em>masti.</em></h2>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap foot">
+      <span>© 2026 Priyam</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</main>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const PHOTO = 'assets/photo.png?v=5';     // cut-out photo (transparent background); swap to change
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const GAP = TOUCH ? 4.2 : 3.8;          // CSS px between spiders: about one spider wide, so they don't pile up
+const INTRO_MS = 2600;                // how long the page takes to gather on load
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const canvas = document.getElementById('stage');
+const slot = document.getElementById('slot');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+camera.position.z = 6;
+
+// the photo is optional: without it the page still breaks apart, just with no picture
+const img = await new Promise(res => {
+  const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = PHOTO;
+});
+if (img) slot.style.aspectRatio = `${img.width} / ${img.height}`;
+else document.getElementById('frame').remove();
+
+const uniforms = {
+  uP: { value: 0 },          // scroll: 0 = whole, 1 = fully broken
+  uIn: { value: reduced ? 1 : 0 },  // load: 0 = scattered, 1 = gathered
+  uTime: { value: 0 }, uSize: { value: 2 }, uVisH: { value: 1 },
+  uGrid: { value: new THREE.Vector2(1, 1) },
+  uTex: { value: null },
+};
+
+// Shared by the sharp picture and the particles so both agree, cell by cell, on when that
+// cell arrives (load) and when it breaks (scroll).
+const CELL_GLSL = /* glsl */`
+  uniform vec2 uGrid;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  // scroll: breaks from the top of the screen down to the bottom, with a little noise
+  float cellDelay(vec2 cell) {
+    return (cell.y / uGrid.y) * 0.45 + hash(cell) * 0.2;
+  }
+  // load: gathers from the top down, with noise. Fully arrived when uIn >= arrival + 0.35
+  float cellArrive(vec2 cell) {
+    return (cell.y / uGrid.y) * 0.35 + hash(cell + 7.3) * 0.3;
+  }`;
+
+// Sharp full-resolution picture of the whole screen. It fades in and out in a smooth band
+// that sweeps from top to bottom (never cell by cell, which would show square pixels),
+// while the spiders leave from that band.
+const photoMat = new THREE.ShaderMaterial({
+  uniforms, transparent: true, depthTest: false, depthWrite: false,
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D uTex; uniform float uP, uIn;
+    varying vec2 vUv;
+    void main() {
+      float y = 1.0 - vUv.y;                                   // 0 = top of screen
+      float mid = y * 0.45 + 0.1;                              // middle of cellDelay's spread
+      float a = 1.0 - smoothstep(mid - 0.08, mid + 0.08, uP);  // scroll: fade out
+      a *= smoothstep(y * 0.35 + 0.4, y * 0.35 + 0.62, uIn);   // load: fade in
+      if (a < 0.005) discard;
+      vec4 c = texture2D(uTex, vUv);
+      gl_FragColor = vec4(c.rgb, c.a * a);
+    }`,
+});
+const photo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), photoMat);
+photo.renderOrder = 0;
+scene.add(photo);
+
+// Particles: one per cell. On load they scuttle in from everywhere. On scroll every pixel
+// turns into a tiny spider (in that pixel's colour) that crawls away flat across the screen
+// in its own direction, legs stepping, and fades.
+const mat = new THREE.ShaderMaterial({
+  uniforms, transparent: true, depthTest: false, depthWrite: false,
+  vertexShader: CELL_GLSL + /* glsl */`
+    attribute vec3 aColor; attribute vec3 aRand; attribute vec2 aCell;
+    uniform float uP, uIn, uTime, uSize, uVisH;
+    varying vec3 vColor; varying float vAlpha; varying float vShow;
+    varying float vRot; varying float vWalk; varying float vPx;
+    void main() {
+      float d = cellDelay(aCell), arr = cellArrive(aCell);
+      float t = smoothstep(d, d + 0.32, uP);                 // scroll scatter, 0..1 (done by uP 0.97)
+      float s = 1.0 - smoothstep(arr, arr + 0.35, uIn);      // load scatter, 1..0
+      vec3 p = position;
+      // Spiders crawl flat on the screen (no depth, no flying): each has its own heading
+      // headings point upward (up-left to up-right), away from the break line, so spiders
+      // walk into the part that has already broken, never onto the page still intact
+      float ha = 3.1416 * (0.12 + 0.76 * aRand.y);
+      vec2 head = vec2(cos(ha), sin(ha));
+      // load: crawl in along that heading from off to the side
+      p.xy -= head * s * (2.0 + aRand.x * 2.5);
+      // scroll: walk steadily away along the heading as the page breaks
+      p.xy += head * t * (1.2 + aRand.x * 2.2);
+      // wander: once free, keep walking on its own (even when the scroll stops) with a slow
+      // side-to-side weave, like a real spider picking its way
+      float free = smoothstep(0.0, 0.15, t);
+      vec2 side = vec2(-head.y, head.x);
+      float w1 = 0.06 + aRand.z * 0.05, w2 = 0.1 + aRand.x * 0.08;          // very slow
+      float ph1 = aRand.x * 6.283, ph2 = aRand.z * 6.283;
+      float R1 = 0.25 + aRand.z * 0.25, R2 = 0.08 + aRand.x * 0.1;          // ~60-120 px along, ~20-40 px across
+      p.xy += head * (sin(uTime * w1 + ph1) - sin(ph1)) * R1 * free;
+      p.xy += side * (sin(uTime * w2 + ph2) - sin(ph2)) * R2 * free;
+      // direction it is moving right now (it turns round at the ends of its path)
+      vec2 vel = head * (cos(uTime * w1 + ph1) * w1 * R1 * free + 0.02 * (1.0 - free))
+               + side * cos(uTime * w2 + ph2) * w2 * R2 * free;
+      // never below the break line: the lowest row that can have broken so far
+      // (cellDelay >= row * 0.45, so the line is at screen fraction uP / 0.45 from the top)
+      float lineY = (0.5 - clamp(uP / 0.45, 0.0, 1.0)) * uVisH;
+      if (t > 0.0) p.y = max(p.y, lineY);
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+      // a small spider (~13-15 px) from the very first moment, about as wide as the gap
+      // between spiders, so each one can be seen on its own
+      float grow = 1.9 + aRand.x * 0.35;   // keeps each spider ~8-9 px at the denser spacing
+      gl_PointSize = uSize * grow;   // flat on the screen: same size wherever it crawls
+      vPx = gl_PointSize;
+      // each spider keeps its pixel's colour (like Barsha's butterflies), slightly deepened
+      vColor = aColor * (1.0 - 0.18 * smoothstep(0.0, 0.3, t));
+      vAlpha = (1.0 - smoothstep(0.35, 0.95, t)) * (1.0 - s * 0.5);   // fully gone at the end
+      // face the way it is walking (the drawing's head points up; this turns it to vel)
+      vRot = atan(-vel.x, vel.y);
+      vWalk = sin(uTime * (2.5 + aRand.y * 1.5) + aRand.x * 40.0);    // legs step slowly
+      vShow = (uP > d || uIn < arr + 0.35) ? 1.0 : 0.0;
+    }`,
+  fragmentShader: /* glsl */`
+    varying vec3 vColor; varying float vAlpha; varying float vShow;
+    varying float vRot; varying float vWalk; varying float vPx;
+    float ell(vec2 p, vec2 c, vec2 r) { return (length((p - c) / r) - 1.0) * min(r.x, r.y); }
+    float seg(vec2 p, vec2 a, vec2 b) {
+      vec2 pa = p - a, ba = b - a;
+      return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
+    }
+    void main() {
+      if (vShow < 0.5 || vAlpha < 0.02) discard;
+      vec2 q = gl_PointCoord - 0.5;
+      if (vPx < 5.0) {   // too small for legs to show: soft round dot
+        float r = length(q);
+        if (r > 0.5) discard;
+        gl_FragColor = vec4(vColor, vAlpha * smoothstep(0.5, 0.35, r));
+        return;
+      }
+      // spider: abdomen + head + 8 two-part legs (mirrored), legs wiggling as it scuttles
+      q = mat2(cos(vRot), sin(vRot), -sin(vRot), cos(vRot)) * q * 2.0;   // -1..1
+      q.y = -q.y;
+      vec2 m = vec2(abs(q.x), q.y);
+      float d = min(ell(q, vec2(0.0, -0.18), vec2(0.2, 0.26)), ell(q, vec2(0.0, 0.17), vec2(0.13, 0.12)));
+      float leg = max(0.03, 0.9 / vPx);                 // thin legs, ~1 px wide
+      for (int i = 0; i < 4; i++) {
+        float fi = float(i);
+        float wig = vWalk * (mod(fi, 2.0) < 0.5 ? -0.06 : 0.06) * sign(q.x + 1e-4);
+        vec2 b = vec2(0.06, 0.2 - 0.1 * fi);
+        vec2 k = vec2(0.42, 0.46 - 0.24 * fi + wig);
+        vec2 f = vec2(0.74, 0.22 - 0.36 * fi + wig * 0.5);
+        d = min(d, seg(m, b, k) - leg);
+        d = min(d, seg(m, k, f) - leg * 0.85);
+      }
+      float aa = 2.0 / vPx;                              // ~1 px soft edge
+      float a = 1.0 - smoothstep(-aa, aa, d);
+      if (a < 0.02) discard;
+      gl_FragColor = vec4(vColor, vAlpha * a);
+    }`,
+});
+const points = new THREE.Points(new THREE.BufferGeometry(), mat);
+points.renderOrder = 1;
+scene.add(points);
+
+// The photo, cover-cropped into w x h px, its chosen edges faded to transparent.
+const NARROW = matchMedia('(max-width: 860px), (orientation: portrait)');   // photo on top, fade its bottom
+function photoLayer(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  const s = Math.max(w / img.width, h / img.height);
+  const sw = w / s, sh = h / s;
+  ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) * 0.2, sw, sh, 0, 0, w, h);
+  // the photo is already cut out, so nothing fades on desktop; phones fade the legs at the bottom
+  const f = NARROW.matches ? { l: 0, t: 0, r: 0, b: 0.25 } : { l: 0, t: 0, r: 0, b: 0 };
+  ctx.globalCompositeOperation = 'destination-in';
+  const fadeEdge = (x0, y0, x1, y1, amt) => {
+    if (!amt) return;
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(amt * 0.5, 'rgba(0,0,0,.45)');
+    g.addColorStop(amt, 'rgba(0,0,0,1)');
+    g.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  };
+  fadeEdge(0, 0, w, 0, f.l); fadeEdge(w, 0, 0, 0, f.r);
+  fadeEdge(0, 0, 0, h, f.t); fadeEdge(0, h, 0, 0, f.b);
+  return c;
+}
+
+// The whole screen as one picture: the page colour, the photo at the .slot box and the
+// intro text. Every pixel of it breaks apart on scroll.
+function compose(cw, ch) {
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const ctx = c.getContext('2d');
+  const k = cw / canvas.clientWidth;
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  ctx.fillRect(0, 0, cw, ch);
+  if (img) {
+    const r = slot.getBoundingClientRect();
+    ctx.drawImage(photoLayer(Math.round(r.width * k), Math.round(r.height * k)), Math.round(r.left * k), Math.round(r.top * k));
+  }
+  paintIntro(ctx, k);
+  return c;
+}
+
+// Paints the hidden .intro text word by word at the exact spots the browser laid it out.
+function paintIntro(ctx, k) {
+  ctx.save();
+  ctx.scale(k, k);
+  ctx.textBaseline = 'middle';
+  const walker = document.createTreeWalker(document.getElementById('intro'), NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (walker.nextNode()) {
+    const node = walker.currentNode, cs = getComputedStyle(node.parentElement);
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+    ctx.fillStyle = cs.color;
+    const upper = cs.textTransform === 'uppercase';
+    for (const m of node.textContent.matchAll(/\S+/g)) {
+      range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+      const b = range.getBoundingClientRect();
+      if (!b.width) continue;
+      ctx.fillText(upper ? m[0].toUpperCase() : m[0], b.left, b.top + b.height / 2);
+    }
+  }
+  ctx.restore();
+}
+
+// Lock the canvas to the tallest height this screen width has had. On phones the address bar
+// slides in and out while scrolling, which changes the viewport height; without the lock the
+// picture was stretched for a moment (looked "wide") until it was rebuilt.
+let lockW = 0, lockH = 0;
+function lockCanvasSize() {
+  const w = document.documentElement.clientWidth;
+  if (w !== lockW) { lockW = w; lockH = 0; }          // rotation or a real resize: start again
+  lockH = Math.max(lockH, innerHeight, Math.round(canvas.getBoundingClientRect().height));
+  canvas.style.height = lockH + 'px';
+}
+function build() {
+  lockCanvasSize();
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+  const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const visW = visH * camera.aspect;
+  const pr = renderer.getPixelRatio();
+  const full = compose(Math.round(W * pr), Math.round(H * pr));
+
+  photo.scale.set(visW, visH, 1);
+  if (uniforms.uTex.value) uniforms.uTex.value.dispose();
+  const tex = new THREE.CanvasTexture(full);
+  tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+  uniforms.uTex.value = tex;
+
+  const cols = Math.ceil(W / GAP), rows = Math.ceil(H / GAP);
+  uniforms.uGrid.value.set(cols, rows);
+  const c = document.createElement('canvas'); c.width = cols; c.height = rows;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(full, 0, 0, cols, rows);
+  const data = ctx.getImageData(0, 0, cols, rows).data;
+
+  const n = cols * rows;
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), rnd = new Float32Array(n * 3);
+  const cell = new Float32Array(n * 2);
+  for (let y = 0, k = 0; y < rows; y++) for (let x = 0; x < cols; x++, k++) {
+    pos[k * 3] = ((x + 0.5) / cols - 0.5) * visW;
+    pos[k * 3 + 1] = (0.5 - (y + 0.5) / rows) * visH;
+    col[k * 3] = data[k * 4] / 255; col[k * 3 + 1] = data[k * 4 + 1] / 255; col[k * 3 + 2] = data[k * 4 + 2] / 255;
+    rnd[k * 3] = Math.random(); rnd[k * 3 + 1] = Math.random(); rnd[k * 3 + 2] = Math.random();
+    cell[k * 2] = x; cell[k * 2 + 1] = y;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('aRand', new THREE.BufferAttribute(rnd, 3));
+  geo.setAttribute('aCell', new THREE.BufferAttribute(cell, 2));
+  points.geometry.dispose(); points.geometry = geo;
+  uniforms.uSize.value = GAP * 1.15 * pr;
+  uniforms.uVisH.value = visH;
+}
+// the intro text is painted onto a canvas, so the web fonts must be ready first
+await Promise.all([
+  document.fonts.load('700 100px "Fredoka"'),
+  document.fonts.load('500 20px "Fredoka"'),
+  document.fonts.load('400 16px "Nunito"'),
+]).catch(() => {});
+build();
+
+let dirty = true;
+let resizeTimer, builtW = canvas.clientWidth, builtH = canvas.clientHeight;
+addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    lockCanvasSize();   // address-bar moves only grow the lock, never shrink or stretch it
+    if (canvas.clientWidth === builtW && canvas.clientHeight === builtH) return;
+    builtW = canvas.clientWidth; builtH = canvas.clientHeight;
+    build(); dirty = true;
+  }, 150);
+});
+
+const hero = document.getElementById('top');
+const siteNav = document.getElementById('site-nav');
+const hint = document.getElementById('scroll-hint');
+const outro = document.getElementById('outro');
+let cover = document.getElementById('cover');
+let dropOn = false;
+const bigSpider = document.querySelector('.dangler .spi');
+// ---- big spider: walks round the outline of the closing line ----
+const dangler = document.querySelector('.dangler');
+const spWalk = dangler.querySelector('.walk');
+const outroH2 = outro.querySelector('h2');
+const webs = { r: dangler.querySelector('.web[data-end="r"]'), l: dangler.querySelector('.web[data-end="l"]') };
+let outline = null;   // { pts: [[x, y]], cum: [len], L, sR, sL }
+const sp = { s: 0, mode: 'idle', until: 0, stop: 'r', startAt: 0 };
+
+// Trace the letters' outline: draw the line's words onto a hidden canvas at their exact spots,
+// then take the top and bottom edge of the ink in every column, bridging the gaps between letters.
+function traceOutline() {
+  const hr = outroH2.getBoundingClientRect();
+  if (!hr.width) return null;
+  const P = 60, W = Math.ceil(hr.width) + 2 * P, H = Math.ceil(hr.height) + 2 * P;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.textBaseline = 'middle';
+  const tw = document.createTreeWalker(outroH2, NodeFilter.SHOW_TEXT,
+    { acceptNode: n => n.parentElement.closest('.dangler') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const range = document.createRange();
+  while (tw.nextNode()) {
+    const node = tw.currentNode, cs = getComputedStyle(node.parentElement);
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+    for (const m of node.textContent.matchAll(/\S+/g)) {
+      range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+      const b = range.getBoundingClientRect();
+      ctx.fillText(m[0], b.left - hr.left + P, b.top - hr.top + b.height / 2 + P);
+    }
+  }
+  const data = ctx.getImageData(0, 0, W, H).data, STEP = 2;
+  const xs = [], top = [], bot = [];
+  for (let x = 0; x < W; x += STEP) {
+    let t = -1, bt = -1;
+    for (let y = 0; y < H; y++) if (data[(y * W + x) * 4 + 3] > 120) { if (t < 0) t = y; bt = y; }
+    xs.push(x); top.push(t); bot.push(bt);
+  }
+  const first = top.findIndex(v => v >= 0);
+  if (first < 0) return null;
+  let last = top.length - 1; while (top[last] < 0) last--;
+  const X = xs.slice(first, last + 1), T = top.slice(first, last + 1), B = bot.slice(first, last + 1);
+  for (const arr of [T, B]) {          // bridge empty columns (spaces) with a straight line
+    let i = 0;
+    while (i < arr.length) {
+      if (arr[i] >= 0) { i++; continue; }
+      let j = i; while (arr[j] < 0) j++;
+      for (let k = i; k < j; k++) arr[k] = arr[i - 1] + (arr[j] - arr[i - 1]) * (k - i + 1) / (j - i + 1);
+      i = j;
+    }
+  }
+  // loose outline: skim over the letters (highest top / lowest bottom within ~24 px either
+  // side) instead of dipping into every gap, then round it off
+  const R = 5;   // ~10 px: skims small dips but stays close to the letters
+  const env = (arr, pick) => arr.map((_, i) => { let v = arr[i]; for (let k = -R; k <= R; k++) if (arr[i + k] !== undefined) v = pick(v, arr[i + k]); return v; });
+  const smooth = (arr, w) => arr.map((_, i) => {
+    let s = 0, n = 0;
+    for (let k = -w; k <= w; k++) if (arr[i + k] !== undefined) { s += arr[i + k]; n++; }
+    return s / n;
+  });
+  const Ts = smooth(smooth(env(T, Math.min), 8), 8), Bs = smooth(smooth(env(B, Math.max), 8), 8);
+  const pts = [];
+  for (let i = 0; i < X.length; i++) pts.push([X[i], Ts[i] + 2]);   // feet just on the letters                     // over the tops
+  const cap = (x, y0, y1, dir) => {                                                    // round the end
+    const cy = (y0 + y1) / 2, ry = (y1 - y0) / 2;
+    for (let k = 1; k < 16; k++) { const a = Math.PI * k / 16; pts.push([x + dir * 14 * Math.sin(a), cy - ry * Math.cos(a)]); }   // y0 -> y1
+  };
+  const capR = pts.length;
+  cap(X[X.length - 1], Ts[Ts.length - 1] + 2, Bs[Bs.length - 1] - 2, 1);
+  for (let i = X.length - 1; i >= 0; i--) pts.push([X[i], Bs[i] - 2]);                // back along the bottoms
+  const capL = pts.length;
+  cap(X[0], Bs[0] - 2, Ts[0] + 2, -1);
+  for (const q of pts) { q[0] -= P; q[1] -= P; }
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const L = cum[cum.length - 1] + Math.hypot(pts[0][0] - pts.at(-1)[0], pts[0][1] - pts.at(-1)[1]);
+  return { pts, cum, L, sR: cum[capR + 7], sL: cum[capL + 7] };
+}
+function pointAt(s) {
+  const { pts, cum, L } = outline;
+  s = ((s % L) + L) % L;
+  let lo = 0, hi = cum.length - 1;
+  if (s >= cum[hi]) {
+    const a = pts[hi], b = pts[0], f = (s - cum[hi]) / (L - cum[hi]);
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  }
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= s) lo = m; else hi = m; }
+  const a = pts[lo], b = pts[hi], f = (s - cum[lo]) / ((cum[hi] - cum[lo]) || 1);
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+}
+function placeSpider(upright) {
+  const [x, y] = pointAt(sp.s), a = pointAt(sp.s - 22), b = pointAt(sp.s + 22);   // smooth turning
+  const ang = upright ? 0 : Math.atan2(b[1] - a[1], b[0] - a[0]);
+  spWalk.style.transform = `translate(${x}px, ${y}px) rotate(${ang}rad)`;
+}
+function spinWeb(end) {
+  const w = webs[end], [x, y] = pointAt(end === 'r' ? outline.sR : outline.sL);
+  w.style.left = x + 'px'; w.style.top = y + 'px';
+  w.style.setProperty('--s', (0.75 + Math.random() * 0.5).toFixed(2));   // random size, 75%-125%
+  // restart the spin every round (SVG has no offsetWidth, so restart the animation directly)
+  w.classList.add('spin');
+  for (const an of w.querySelector('path').getAnimations()) { an.cancel(); an.play(); }
+}
+function startSpider(now) {
+  outline = traceOutline();
+  if (!outline) return;
+  // land straight down from above, a little way along the top of the first word, upright
+  sp.s = outline.sR * 0.12; sp.stop = 'r'; sp.mode = 'landing'; sp.startAt = now + 2300;
+  placeSpider(true);
+}
+function stopSpider() { sp.mode = 'idle'; for (const w of Object.values(webs)) w.classList.remove('spin'); }
+const SPEED = 150;   // px per second along the outline
+function spiderTick(dt, now) {
+  if (sp.mode === 'idle' || !outline || reduced) return;
+  if (sp.mode === 'landing') { if (now >= sp.startAt) sp.mode = 'walk'; return; }
+  if (sp.mode === 'pause') {
+    if (now >= sp.until) { sp.mode = 'walk'; sp.stop = sp.stop === 'r' ? 'l' : 'r'; }
+    return;
+  }
+  const { L, sR, sL } = outline, target = sp.stop === 'r' ? sR : sL;
+  let stopAt = Math.floor(sp.s / L) * L + target;
+  if (stopAt < sp.s) stopAt += L;
+  sp.s = Math.min(sp.s + SPEED * dt, stopAt);
+  if (sp.s >= stopAt) { sp.mode = 'pause'; sp.until = now + 2000; spinWeb(sp.stop); }   // wait 2 s, spin a web
+  placeSpider();
+}
+addEventListener('resize', () => {
+  if (sp.mode === 'idle' || !outline) return;
+  const f = sp.s / outline.L;
+  outline = traceOutline();
+  if (outline) { sp.s = f * outline.L; placeSpider(); }
+});
+const MINI = '<svg viewBox="0 0 40 40" fill="#ff5a5f" stroke="#ff5a5f" stroke-width="2.4" stroke-linecap="round"><g fill="none"><path d="M16 15 L8 9 L4 4M15 19 L7 17 L2 15M15 23 L7 26 L3 30M16 27 L9 33 L7 38M24 15 L32 9 L36 4M25 19 L33 17 L38 15M25 23 L33 26 L37 30M24 27 L31 33 L33 38"/></g><circle cx="20" cy="13" r="4.5" stroke="none"/><ellipse cx="20" cy="25" rx="6.5" ry="8.5" stroke="none"/></svg>';
+// Big spider breaks into ~28 small spiders that scatter outward and fade
+function burstSpider() {
+  if (reduced || !bigSpider) return;
+  const r = bigSpider.getBoundingClientRect();
+  if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement('div');
+    el.className = 'mini-spi'; el.innerHTML = MINI;
+    el.style.left = cx + 'px'; el.style.top = cy + 'px';
+    document.body.append(el);
+    const ang = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 220;
+    const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+    const rot = ang + Math.PI / 2;   // head (drawn pointing up) faces the way it runs
+    const start = `translate(-50%, -50%) translate(${(Math.random() - .5) * 30}px, ${(Math.random() - .5) * 30}px) rotate(${rot}rad) scale(.6)`;
+    el.animate([
+      { transform: start, opacity: 1 },
+      { transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${rot}rad) scale(1)`, opacity: 0 },
+    ], { duration: 900 + Math.random() * 600, easing: 'cubic-bezier(.2, .7, .3, 1)' }).onfinish = () => el.remove();
+  }
+}
+let target = 0, current = 0;
+function readScroll() {
+  const max = hero.offsetHeight - innerHeight;
+  target = reduced ? 0 : Math.min(1, Math.max(0, scrollY / max));
+}
+addEventListener('scroll', readScroll, { passive: true }); readScroll();
+
+const t0 = performance.now();
+let last = t0;
+renderer.setAnimationLoop(() => {
+  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const prevP = current, prevIn = uniforms.uIn.value;
+  current += (target - current) * (1 - Math.pow(0.92, dt * 60));
+  uniforms.uP.value = current;
+  if (!reduced) {
+    const k = Math.min(1, (now - t0) / INTRO_MS);
+    uniforms.uIn.value = 1 - Math.pow(1 - k, 3);
+  }
+  uniforms.uTime.value = (now - t0) / 1000;
+
+  hint.style.opacity = String(Math.max(0, 1 - current * 14));
+  outro.style.opacity = String(Math.min(1, Math.max(0, (current - 0.45) / 0.2)));
+  // the big spider drops in once the line is showing; scrolling back up bursts it into small spiders
+  spiderTick(dt, now);
+  const wantDrop = current > 0.6;
+  if (wantDrop !== dropOn) {
+    dropOn = wantDrop;
+    if (wantDrop) { outro.classList.add('drop'); startSpider(now); }
+    else { burstSpider(); stopSpider(); outro.classList.remove('drop'); }
+  }
+
+  const heroBottom = hero.getBoundingClientRect().bottom;
+  canvas.style.visibility = heroBottom <= 0 ? 'hidden' : 'visible';
+  siteNav.classList.toggle('on', heroBottom < innerHeight * 0.5);
+
+  // only draw when something moved (saves battery while resting)
+  const busy = dirty || Math.abs(current - prevP) > 1e-5 || uniforms.uIn.value !== prevIn
+    || current > 0.001;   // spiders keep scuttling while any are on screen
+  if (heroBottom > 0 && busy) {
+    renderer.render(scene, camera); dirty = false;
+    if (cover) { cover.remove(); cover = null; }   // canvas now paints the page itself
+  }
+});
+
+// ---------- below the hero ----------
+if (!reduced) {
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      e.target.classList.toggle('in', e.isIntersecting);
+      if (!e.isIntersecting) e.target.dataset.side = e.boundingClientRect.top < 0 ? 'above' : 'below';
+    }
+  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+  for (const el of document.querySelectorAll('.reveal')) io.observe(el);
+  // the photo starts fully clipped, which the observer counts as invisible, so watch its
+  // (always visible) column instead and reveal the photo from there
+  const fullPic = document.getElementById('full');
+  if (fullPic) new IntersectionObserver(([e]) => fullPic.classList.toggle('in', e.isIntersecting),
+    { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }).observe(fullPic.parentElement);
+
+  // About text: written in letter by letter, rubbed out when it leaves
+  const say = document.getElementById('say');
+  const chars = [];
+  const walker = document.createTreeWalker(say, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const frag = document.createDocumentFragment();
+    for (const part of node.nodeValue.split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) { frag.append(part); continue; }
+      const w = document.createElement('span'); w.className = 'w';
+      for (const ch of part) { const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; w.append(c); chars.push(c); }
+      frag.append(w);
+    }
+    node.replaceWith(frag);
+  }
+  say.classList.add('writing');
+  let shown = 0, raf = 0;
+  const wio = new IntersectionObserver(([e]) => {
+    cancelAnimationFrame(raf);
+    if (!e.isIntersecting) { for (const c of chars) c.classList.remove('on'); shown = 0; return; }
+    const rate = 70, start = performance.now();
+    const step = t => {
+      const n = Math.min(chars.length, Math.floor((t - start) / 1000 * rate));
+      for (; shown < n; shown++) chars[shown].classList.add('on');
+      if (n < chars.length) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }, { threshold: 0.3 });
+  wio.observe(say);
+
+  // Photo below: slow parallax while scrolling
+  const full = document.getElementById('full');
+  if (full) addEventListener('scroll', () => {
+    const r = full.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+    full.style.setProperty('--py', `${(k * -40).toFixed(1)}px`);
+  }, { passive: true });
+} else {
+  for (const el of document.querySelectorAll('.reveal, .full')) el.classList.add('in');
+}
+</script>
+</body>
+</html>

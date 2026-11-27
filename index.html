@@ -202,9 +202,10 @@
     .about, .frame-wrap { grid-template-columns: 1fr; gap: 2.4rem; }
     .stickers { grid-template-columns: 1fr 1fr; gap: 1.2rem; }
     section.block { padding: 6rem 0; }
-    .site-nav ul { gap: 1rem; font-size: .95rem; }
-    .site-nav .me { font-size: 1.35rem; }
-    .site-nav { padding-left: 5vw; padding-right: calc(4vw + 6rem); }
+    /* name, links and the language pill must all fit on a 360 px phone without touching */
+    .site-nav ul { gap: .85rem; font-size: .88rem; }
+    .site-nav .me { font-size: 1.25rem; }
+    .site-nav { gap: .75rem; padding-left: 5vw; padding-right: calc(4vw + 5.7rem); }
     .lang { font-size: .9rem; padding: .5rem .8rem .45rem; }
   }
   @media (max-width: 480px) { .stickers { grid-template-columns: 1fr; } }

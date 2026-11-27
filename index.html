@@ -479,14 +479,14 @@ const mat = new THREE.ShaderMaterial({
       // load: crawl in along that heading from off to the side
       p.xy -= head * s * (2.0 + aRand.x * 2.5);
       // scroll: walk steadily away along the heading as the page breaks
-      p.xy += head * t * (0.3 + aRand.x * 0.5);   // short walk (~8-20% of the screen), so each spider stays near the part it came from
+      p.xy += head * t * (1.2 + aRand.x * 2.2);
       // wander: once free, keep walking on its own (even when the scroll stops) with a slow
       // side-to-side weave, like a real spider picking its way
       float free = smoothstep(0.0, 0.15, t);
       vec2 side = vec2(-head.y, head.x);
       float w1 = 0.06 + aRand.z * 0.05, w2 = 0.1 + aRand.x * 0.08;          // very slow
       float ph1 = aRand.x * 6.283, ph2 = aRand.z * 6.283;
-      float R1 = 0.1 + aRand.z * 0.1, R2 = 0.04 + aRand.x * 0.05;          // ~3-5% of the screen along, ~1-2% across
+      float R1 = 0.25 + aRand.z * 0.25, R2 = 0.08 + aRand.x * 0.1;          // ~60-120 px along, ~20-40 px across
       p.xy += head * (sin(uTime * w1 + ph1) - sin(ph1)) * R1 * free;
       p.xy += side * (sin(uTime * w2 + ph2) - sin(ph2)) * R2 * free;
       // direction it is moving right now (it turns round at the ends of its path)
@@ -651,33 +651,16 @@ function build() {
   ctx.drawImage(full, 0, 0, cols, rows);
   const data = ctx.getImageData(0, 0, cols, rows).data;
 
-  // cells that show Priyam himself get extra spiders, so more of them pour out of him
-  const EXTRA = 2;
-  const onPhoto = [];
-  if (img) {
-    const r = slot.getBoundingClientRect(), sx = cols / canvas.clientWidth, sy = rows / canvas.clientHeight;
-    const mw = Math.max(1, Math.round(r.width * sx)), mh = Math.max(1, Math.round(r.height * sy));
-    const m = document.createElement('canvas'); m.width = cols; m.height = rows;
-    const mctx = m.getContext('2d', { willReadFrequently: true });
-    mctx.drawImage(photoLayer(mw, mh), Math.round(r.left * sx), Math.round(r.top * sy));
-    const md = mctx.getImageData(0, 0, cols, rows).data;
-    for (let k = 0; k < cols * rows; k++) if (md[k * 4 + 3] > 140) onPhoto.push(k);
-  }
-
-  const base = cols * rows, n = base + onPhoto.length * EXTRA;
+  const n = cols * rows;
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), rnd = new Float32Array(n * 3);
   const cell = new Float32Array(n * 2);
-  const put = (i, k, jx, jy) => {
-    const x = k % cols, y = (k - x) / cols;
-    pos[i * 3] = ((x + 0.5 + jx) / cols - 0.5) * visW;
-    pos[i * 3 + 1] = (0.5 - (y + 0.5 + jy) / rows) * visH;
-    col[i * 3] = data[k * 4] / 255; col[i * 3 + 1] = data[k * 4 + 1] / 255; col[i * 3 + 2] = data[k * 4 + 2] / 255;
-    rnd[i * 3] = Math.random(); rnd[i * 3 + 1] = Math.random(); rnd[i * 3 + 2] = Math.random();
-    cell[i * 2] = x; cell[i * 2 + 1] = y;
-  };
-  for (let k = 0; k < base; k++) put(k, k, 0, 0);
-  let i = base;
-  for (const k of onPhoto) for (let e = 0; e < EXTRA; e++) put(i++, k, Math.random() - 0.5, Math.random() - 0.5);
+  for (let y = 0, k = 0; y < rows; y++) for (let x = 0; x < cols; x++, k++) {
+    pos[k * 3] = ((x + 0.5) / cols - 0.5) * visW;
+    pos[k * 3 + 1] = (0.5 - (y + 0.5) / rows) * visH;
+    col[k * 3] = data[k * 4] / 255; col[k * 3 + 1] = data[k * 4 + 1] / 255; col[k * 3 + 2] = data[k * 4 + 2] / 255;
+    rnd[k * 3] = Math.random(); rnd[k * 3 + 1] = Math.random(); rnd[k * 3 + 2] = Math.random();
+    cell[k * 2] = x; cell[k * 2 + 1] = y;
+  }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));

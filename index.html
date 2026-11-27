@@ -431,23 +431,21 @@ const CELL_GLSL = /* glsl */`
     return (cell.y / uGrid.y) * 0.35 + hash(cell + 7.3) * 0.3;
   }`;
 
-// Sharp full-resolution picture of the whole screen. On load it fades in, in a smooth band
-// from top to bottom. On scroll it is eaten away cell by cell: each cell disappears exactly
-// when its spider walks off, so the picture really loses the pieces the spiders take.
+// Sharp full-resolution picture of the whole screen. It fades in and out in a smooth band
+// that sweeps from top to bottom (never cell by cell, which would show square pixels),
+// while the spiders leave from that band.
 const photoMat = new THREE.ShaderMaterial({
   uniforms, transparent: true, depthTest: false, depthWrite: false,
   vertexShader: /* glsl */`
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: CELL_GLSL + /* glsl */`
+  fragmentShader: /* glsl */`
     uniform sampler2D uTex; uniform float uP, uIn;
     varying vec2 vUv;
     void main() {
       float y = 1.0 - vUv.y;                                   // 0 = top of screen
-      // scroll: each cell vanishes the moment its spider leaves, so the picture (and the
-      // outline of the head) is eaten away exactly where the spiders come from
-      vec2 cell = min(floor(vec2(vUv.x, y) * uGrid), uGrid - 1.0);
-      float a = 1.0 - step(cellDelay(cell), uP);
+      float mid = y * 0.45 + 0.1;                              // middle of cellDelay's spread
+      float a = 1.0 - smoothstep(mid - 0.08, mid + 0.08, uP);  // scroll: fade out
       a *= smoothstep(y * 0.35 + 0.4, y * 0.35 + 0.62, uIn);   // load: fade in
       if (a < 0.005) discard;
       vec4 c = texture2D(uTex, vUv);

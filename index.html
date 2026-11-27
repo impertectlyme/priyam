@@ -422,18 +422,10 @@ const uniforms = {
 const CELL_GLSL = /* glsl */`
   uniform vec2 uGrid;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-  // smooth blobby noise (no square steps), 0..1
-  float vnoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+  // scroll: breaks from the top of the screen down to the bottom, with a little noise
+  float cellDelay(vec2 cell) {
+    return (cell.y / uGrid.y) * 0.45 + hash(cell) * 0.2;
   }
-  // when the screen breaks at this spot: from top to bottom, with a ragged, soft-edged front.
-  // Spiders and the photo both use it, so the photo is eaten away right where spiders leave.
-  float breakAt(vec2 cell) {
-    float n = 0.65 * vnoise(cell / 12.0) + 0.35 * vnoise(cell / 4.5);
-    return (cell.y / uGrid.y) * 0.45 + n * 0.2;
-  }
-  float cellDelay(vec2 cell) { return breakAt(cell); }
   // load: gathers from the top down, with noise. Fully arrived when uIn >= arrival + 0.35
   float cellArrive(vec2 cell) {
     return (cell.y / uGrid.y) * 0.35 + hash(cell + 7.3) * 0.3;
@@ -447,14 +439,13 @@ const photoMat = new THREE.ShaderMaterial({
   vertexShader: /* glsl */`
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: CELL_GLSL + /* glsl */`
+  fragmentShader: /* glsl */`
     uniform sampler2D uTex; uniform float uP, uIn;
     varying vec2 vUv;
     void main() {
       float y = 1.0 - vUv.y;                                   // 0 = top of screen
-      // scroll: a soft, ragged edge eats the picture exactly where the spiders leave
-      float d = breakAt(vec2(vUv.x, y) * uGrid - 0.5);
-      float a = 1.0 - smoothstep(d - 0.02, d + 0.02, uP);
+      float mid = y * 0.45 + 0.1;                              // middle of cellDelay's spread
+      float a = 1.0 - smoothstep(mid - 0.08, mid + 0.08, uP);  // scroll: fade out
       a *= smoothstep(y * 0.35 + 0.4, y * 0.35 + 0.62, uIn);   // load: fade in
       if (a < 0.005) discard;
       vec4 c = texture2D(uTex, vUv);
